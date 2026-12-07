@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VolcanAsh 3D: simulación educativa e interactiva de un entorno volcánico.">
+  <title>VolcanMcM 3D</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <section id="home-screen" class="screen active home-screen">
+      <div class="home-shade"></div>
+      <div class="home-content">
+        <div class="brand-mark">▲</div>
+        <p class="eyebrow">CENTRO DE MONITOREO VOLCÁNICO</p>
+        <h1>Volcan<span>McM</span></h1>
+        <p class="subtitle">MISIÓN DE EMERGENCIA VOLCÁNICA</p>
+        <div class="home-actions">
+          <button class="btn btn-primary btn-large" id="play-btn">▶ Jugar</button>
+          <button class="btn btn-secondary" id="how-btn">▣ Cómo jugar</button>
+          <button class="btn btn-secondary" id="credits-btn">♟ Créditos</button>
+        </div>
+        <p class="home-foot">COMPUTACIÓN GRÁFICA Y VISUAL</p>
+      </div>
+    </section>
+
+    <section id="specialist-screen" class="screen">
+      <div class="specialist-layout">
+        <div class="specialist-avatar"><div class="avatar-head">👨🏻‍🔬</div><div class="avatar-body">VOLCANÓLOGO</div></div>
+        <div class="dialog-card">
+          <p class="eyebrow">BRIEFING DE MISIÓN</p>
+          <h2>¡Bienvenido al Centro de Monitoreo Volcánico!</h2>
+          <p>Tu misión es proteger a las poblaciones cercanas. Analiza la información disponible, identifica las zonas que podrían estar en riesgo y selecciona los pueblos que deben ser evacuados.</p>
+          <p class="muted">A medida que avances, recibirás nuevos datos sobre el viento, la intensidad de la erupción y la actividad sísmica.</p>
+          <button class="btn btn-primary" id="briefing-continue">Continuar ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="levels-screen" class="screen">
+      <header class="topbar"><div><span class="status-dot"></span> CENTRO DE CONTROL</div><div class="score-pill">⭐ <span id="menu-score">0</span> pts</div></header>
+      <div class="level-menu">
+        <p class="eyebrow">PROTOCOLO DE EMERGENCIA</p>
+        <h2>Selecciona un nivel</h2>
+        <div class="level-grid">
+          <button class="level-card unlocked" data-level="0"><span class="mountain-icon">▲</span><b>Nivel 1</b><small>Dirección del viento</small><span class="stars">★ ★ ★</span></button>
+          <button class="level-card locked" data-level="1"><span class="lock">🔒</span><span class="mountain-icon">▲</span><b>Nivel 2</b><small>Dirección y velocidad</small><span class="stars">★ ★ ★</span></button>
+          <button class="level-card locked" data-level="2"><span class="lock">🔒</span><span class="mountain-icon">▲</span><b>Nivel 3</b><small>Viento e intensidad</small><span class="stars">★ ★ ★</span></button>
+          <button class="level-card locked" data-level="3"><span class="lock">🔒</span><span class="mountain-icon">▲</span><b>Nivel 4</b><small>Escenario completo</small><span class="stars">★ ★ ★</span></button>
+        </div>
+        <p class="menu-hint">Completa cada misión para desbloquear el siguiente nivel.</p>
+        <button class="btn btn-secondary" id="menu-back">Volver al inicio</button>
+      </div>
+    </section>
+
+    <section id="game-screen" class="screen game-screen">
+      <header class="game-header">
+        <div><span class="status-dot"></span><strong id="level-title">Nivel 1 - Dirección del viento</strong></div>
+        <div class="timer">◷ <span id="timer">00:40</span></div>
+      </header>
+      <div class="alert-banner" id="alert-banner">⚠ ¡Alerta de erupción!</div>
+      <div class="game-layout">
+        <aside class="info-panel">
+          <div class="data-card" id="data-card"></div>
+          <div class="objective-card"><b>Objetivo:</b><p id="objective-text"></p></div>
+          <div class="legend-card">
+            <b>Indicadores del mapa</b>
+            <span><i class="legend-dot green"></i> Zona segura</span>
+            <span><i class="legend-dot red"></i> Zona en riesgo</span>
+            <span><i class="legend-dot orange"></i> Flujo de lava</span>
+          </div>
+        </aside>
+        <div class="scene-wrap">
+          <div id="three-container"></div>
+          <div class="compass">N<br><span>▲</span></div>
+          <div class="town-label town-north">Pueblo Norte</div>
+          <div class="town-label town-west">Pueblo Oeste</div>
+          <div class="town-label town-east">Pueblo Este</div>
+          <div class="town-label town-south">Pueblo Sur</div>
+          <div class="scene-tip">Arrastra para explorar · Rueda para acercar</div>
+        </div>
+      </div>
+      <div class="selection-area">
+        <div class="selection-title">Selecciona el/los pueblo(s) a evacuar:</div>
+        <div class="town-options">
+          <label><input type="checkbox" value="north"> Norte</label>
+          <label><input type="checkbox" value="south"> Sur</label>
+          <label><input type="checkbox" value="east"> Este</label>
+          <label><input type="checkbox" value="west"> Oeste</label>
+          <button class="btn btn-primary" id="confirm-btn">Confirmar</button>
+        </div>
+        <p class="feedback" id="game-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="result-screen" class="screen result-screen">
+      <div class="result-card">
+        <p class="eyebrow">REPORTE DE OPERACIONES</p>
+        <div class="result-icon">✓</div>
+        <h2 id="result-heading">Simulación completada</h2>
+        <div class="result-score"><span id="result-points">0</span> pts</div>
+        <div id="result-details" class="result-details"></div>
+        <div class="result-actions">
+          <button class="btn btn-primary" id="next-level-btn">Continuar ➜</button>
+          <button class="btn btn-secondary" id="retry-btn">Repetir nivel</button>
+          <button class="btn btn-secondary" id="home-btn">Menú principal</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal hidden" id="info-modal">
+      <div class="modal-card">
+        <button class="modal-close" id="modal-close">×</button>
+        <h2 id="modal-title">Cómo jugar</h2>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
